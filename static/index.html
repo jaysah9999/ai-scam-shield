@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Scam Shield — Detect, Explain &amp; Prevent Digital Scams</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+        </div>
+        <div>
+          <h1>AI Scam Shield</h1>
+          <p class="subtitle">Detect, Explain &amp; Prevent Digital Scams</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="engine-status" class="status-pill status-pill-offline">Rules engine (AI offline)</span>
+        <button id="btn-guide" class="btn btn-ghost" type="button">Safety Guide</button>
+      </div>
+    </header>
+
+    <!-- Live Session Threat Metrics -->
+    <section class="metrics-bar" aria-label="Session Threat Metrics">
+      <div class="metric-card">
+        <span class="metric-label">Total Scans</span>
+        <strong id="metric-total" class="metric-val">0</strong>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Threats Caught</span>
+        <strong id="metric-threats" class="metric-val metric-warn">0</strong>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Critical Scams</span>
+        <strong id="metric-critical" class="metric-val metric-crit">0</strong>
+      </div>
+      <div class="metric-card">
+        <span class="metric-label">Avg Risk Score</span>
+        <strong id="metric-avg" class="metric-val">0</strong>
+      </div>
+    </section>
+
+    <main class="main-grid">
+      <!-- Input Panel -->
+      <section class="card analyzer-card" aria-label="Scam Analyzer">
+        <div class="card-header">
+          <h2>Analyze Suspicious Content</h2>
+          <span class="hint">Paste a text, email, link, or offer to assess risk</span>
+        </div>
+
+        <div class="channel-tabs" role="tablist" aria-label="Content Type">
+          <button class="tab active" data-type="auto" role="tab" aria-selected="true">Auto-Detect</button>
+          <button class="tab" data-type="message" role="tab" aria-selected="false">Message / SMS</button>
+          <button class="tab" data-type="email" role="tab" aria-selected="false">Email</button>
+          <button class="tab" data-type="url" role="tab" aria-selected="false">Website / URL</button>
+          <button class="tab" data-type="offer" role="tab" aria-selected="false">Offer / Job</button>
+          <button class="tab" data-type="batch" role="tab" aria-selected="false">Batch Triage</button>
+        </div>
+
+        <div id="email-fields" class="email-fields hidden">
+          <div class="field-group">
+            <label for="input-sender">Sender Name &amp; Email (optional)</label>
+            <input id="input-sender" type="text" placeholder="e.g. PayPal Support &lt;support@paypa1-help.xyz&gt;" />
+          </div>
+          <div class="field-group">
+            <label for="input-subject">Email Subject (optional)</label>
+            <input id="input-subject" type="text" placeholder="e.g. Urgent: Your account is suspended" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="input-content">Message, URL, or Offer Text</label>
+          <textarea
+            id="input-content"
+            rows="6"
+            placeholder="Paste the suspicious SMS, WhatsApp message, email body, website URL, or job/crypto offer here..."
+          ></textarea>
+        </div>
+
+        <div class="examples-bar">
+          <span class="examples-label">Try an example:</span>
+          <div id="examples-list" class="examples-chips"></div>
+        </div>
+
+        <div class="action-row">
+          <button id="btn-analyze" class="btn btn-primary" type="button">
+            <span>Analyze for Scams</span>
+          </button>
+          <button id="btn-clear" class="btn btn-secondary" type="button">Clear</button>
+        </div>
+        <div id="error-banner" class="error-banner hidden" role="alert"></div>
+      </section>
+
+      <!-- Results Panel -->
+      <section id="results-section" class="card results-card hidden" aria-live="polite">
+        <div class="score-hero">
+          <div class="gauge-wrap">
+            <svg class="gauge" viewBox="0 0 120 120">
+              <circle class="gauge-bg" cx="60" cy="60" r="50" />
+              <circle id="gauge-fill" class="gauge-fill" cx="60" cy="60" r="50" />
+            </svg>
+            <div class="gauge-center">
+              <span id="risk-score-value" class="score-num">0</span>
+              <span class="score-max">/ 100</span>
+            </div>
+          </div>
+
+          <div class="verdict-meta">
+            <div class="badge-row">
+              <span id="threat-badge" class="threat-badge">Likely Safe</span>
+              <span id="detected-type-badge" class="type-badge">Message</span>
+              <span id="powered-by-badge" class="type-badge">Powered by: Rules only</span>
+            </div>
+            <h2 id="scam-type-title">Assessment Complete</h2>
+            <p id="verdict-summary" class="verdict-summary"></p>
+            <p id="disagreement-note" class="error-banner hidden"></p>
+          </div>
+        </div>
+
+        <div id="ai-insight-box" class="ai-insight-box hidden">
+          <div class="ai-insight-header">
+            <span class="ai-pill">AI Explanation</span>
+          </div>
+          <p id="ai-verdict-text"></p>
+          <div id="ai-tactics-list" class="tactics-chips"></div>
+          <p id="ai-next-step" class="ai-next-step"></p>
+        </div>
+
+        <div class="result-block">
+          <h3>Evidence Highlighted in Content</h3>
+          <div id="highlighted-text" class="highlighted-box"></div>
+        </div>
+
+        <div class="result-block">
+          <h3>Social Engineering &amp; Deception Breakdown</h3>
+          <div id="tactics-bars" class="tactics-bars"></div>
+        </div>
+
+        <div class="result-block">
+          <h3>Why This Appears Risky (<span id="signals-count">0</span> Signals)</h3>
+          <div id="signals-list" class="signals-list"></div>
+        </div>
+
+        <div class="result-block">
+          <h3>Actionable Safety Guidance</h3>
+          <div class="guidance-grid">
+            <div class="guidance-col guidance-do">
+              <h4>What to Do</h4>
+              <ul id="guidance-do-list"></ul>
+            </div>
+            <div class="guidance-col guidance-avoid">
+              <h4>What to Avoid</h4>
+              <ul id="guidance-avoid-list"></ul>
+            </div>
+            <div class="guidance-col guidance-recover">
+              <h4>If You Already Clicked or Paid</h4>
+              <ul id="guidance-recover-list"></ul>
+            </div>
+          </div>
+          <div class="verification-callout">
+            <strong>Safe Verification Tip:</strong>
+            <span id="verification-tip-text"></span>
+          </div>
+          <div class="safe-reply-box">
+            <div class="safe-reply-header">
+              <strong>Recommended Response / Action</strong>
+              <div class="safe-reply-actions">
+                <button id="btn-copy-reply" class="btn btn-ghost btn-sm" type="button">Copy</button>
+                <button id="btn-export-report" class="btn btn-ghost btn-sm" type="button">Export Report</button>
+              </div>
+            </div>
+            <p id="safe-reply-text" class="muted"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Batch Results Panel -->
+      <section id="batch-section" class="card results-card hidden" aria-live="polite">
+        <div class="card-header">
+          <h2>Batch Triage Results</h2>
+          <span id="batch-summary" class="hint"></span>
+        </div>
+        <div id="batch-table-wrap" class="batch-list"></div>
+      </section>
+
+      <!-- Empty state before first scan -->
+      <section id="empty-state" class="card empty-card">
+        <div class="empty-inner">
+          <div class="empty-icon" aria-hidden="true">🛡️</div>
+          <h2>Ready to Inspect</h2>
+          <p>
+            Paste any suspicious SMS, email, URL, or offer on the left—or click one of the example scenarios—to get
+            an instant risk score, highlighted red flags, and step-by-step safety guidance.
+          </p>
+          <ul class="feature-list">
+            <li><strong>Phishing &amp; Brand Spoofing:</strong> Detects look-alike domains, punycode, and fake sender addresses.</li>
+            <li><strong>Social Engineering:</strong> Identifies artificial urgency, fear tactics, secrecy, and OTP/PIN harvesting.</li>
+            <li><strong>Hybrid Analysis:</strong> Rule-based checks plus Gemini AI reasoning. Messages are not stored, and sensitive details are masked before AI analysis.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <!-- Recent History -->
+    <section class="card history-card">
+      <div class="card-header">
+        <h3>Recent Local Scans</h3>
+        <button id="btn-clear-history" class="btn btn-ghost btn-sm" type="button">Clear History</button>
+      </div>
+      <div id="history-list" class="history-list">
+        <p class="muted">No scans yet. Your recent checks stay in your browser's local storage.</p>
+      </div>
+    </section>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="modal-settings" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="settings-title">AI Engine Settings</h3>
+        <button class="modal-close" data-close="modal-settings" aria-label="Close">&times;</button>
+      </div>
+      <p class="muted">
+        AI Scam Shield works 100% locally out of the box. Optionally add a Google Gemini API key to include
+        LLM contextual reasoning alongside the deterministic scam engine.
+      </p>
+      <div class="field-group">
+        <label for="input-gemini-key">Gemini API Key (stored only in your browser)</label>
+        <input id="input-gemini-key" type="password" placeholder="AIza..." autocomplete="off" />
+      </div>
+      <div class="modal-footer">
+        <button id="btn-save-settings" class="btn btn-primary" type="button">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Safety Guide Modal -->
+  <div id="modal-guide" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="modal-backdrop"></div>
+    <div class="modal-content modal-wide">
+      <div class="modal-header">
+        <h3 id="guide-title">Digital Scam Prevention Checklist</h3>
+        <button class="modal-close" data-close="modal-guide" aria-label="Close">&times;</button>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-item">
+          <h4>1. Pause on Urgency</h4>
+          <p>Scammers manufacture deadlines ("account suspended in 2 hours") to stop you from thinking or verifying.</p>
+        </div>
+        <div class="guide-item">
+          <h4>2. Check the Root Domain</h4>
+          <p>In <code>paypal.verify-login.xyz</code>, the real domain is <code>verify-login.xyz</code>, not PayPal.</p>
+        </div>
+        <div class="guide-item">
+          <h4>3. Guard OTPs &amp; Seed Phrases</h4>
+          <p>No bank, delivery company, or support agent ever needs your one-time passcode, PIN, or crypto recovery phrase.</p>
+        </div>
+        <div class="guide-item">
+          <h4>4. Never Pay with Gift Cards or Crypto</h4>
+          <p>Legitimate taxes, fees, job starter kits, and fines are never paid via gift cards, wire transfers, or cryptocurrency.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
